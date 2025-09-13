@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Campus Assistant — Demo</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#22c1c3;--muted:#9aa4b2;color-scheme:dark}
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#071027 0%,#0b1a28 100%);color:#e6eef6}
+    .container{max-width:920px;margin:36px auto;padding:20px}
+    header{display:flex;align-items:center;gap:12px}
+    header h1{font-size:20px;margin:0}
+    .card{background:rgba(255,255,255,0.03);border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    .chat-wrap{display:grid;grid-template-rows:1fr auto;height:520px}
+    .messages{overflow:auto;padding:12px;min-height:220px;max-height:420px}
+    .msg{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
+    .avatar{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#1f7a7b,#2db3b6);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .bubble{max-width:78%;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04);box-shadow:inset 0 -1px 0 rgba(255,255,255,0.02)}
+    .bubble.user{background:linear-gradient(180deg, rgba(34,193,195,0.12), rgba(34,193,195,0.06));align-self:flex-end}
+    .input-row{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,0.02)}
+    .input-row input[type=text]{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    button{background:var(--accent);border:none;color:#042a2a;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+    .meta{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .pill{padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:13px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:600px){.container{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#1f7a7b,#2db3b6);display:flex;align-items:center;justify-content:center;color:#042a2a;font-weight:800">SC</div>
+      <div>
+        <h1>Smart Campus Assistant — Demo (HTML)</h1>
+        <div class="small">Ask about schedules, library hours, dining, or admin procedures.</div>
+      </div>
+    </header>
+
+    <div class="card" style="margin-top:16px">
+      <div class="chat-wrap">
+        <div id="messages" class="messages" aria-live="polite">
+          <!-- messages will be appended here -->
+        </div>
+
+        <div>
+          <div class="input-row">
+            <input id="userInput" type="text" placeholder="Ask: 'When is the library open?' or 'My next class'" aria-label="User question" />
+            <button id="sendBtn">Send</button>
+          </div>
+          <div class="meta">
+            <div class="pill">Demo mode</div>
+            <div class="small">Replace <code>/api/chat</code> with your backend endpoint to connect an AI model.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Tip: try questions like "When is the library open?", "Show my next class", or "Cafeteria menu today"</footer>
+  </div>
+
+  <script>
+    // ---------- Demo frontend only ----------
+    // This HTML page shows a chat UI. To wire it to a real AI backend:
+    // 1) Create a backend endpoint (e.g., POST /api/chat) that forwards the user prompt to an LLM (OpenAI, Claude, etc.) and returns a JSON { reply: '...' }
+    // 2) Replace `sendToServerMock` with a fetch() that POSTs to your endpoint and reads the response.
+
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function appendMessage(who, text){
+      const wrap = document.createElement('div');
+      wrap.className = 'msg';
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = who === 'user' ? 'You' : 'SC';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + (who === 'user' ? 'user' : 'bot');
+      bubble.innerHTML = text.replace(/\n/g,'<br>');
+      wrap.appendChild(avatar);
+      wrap.appendChild(bubble);
+      messagesEl.appendChild(wrap);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // Simple canned-responses demo to show how the UI will behave
+    function cannedResponse(prompt){
+      prompt = prompt.toLowerCase();
+      if(/library/.test(prompt)) return "Library hours: Mon–Fri 8:00 AM – 9:00 PM; Sat 9:00 AM – 5:00 PM. Return due dates shown in your account.";
+      if(/next class|my next class|when is my next class/.test(prompt)) return "Next class: Physics, 11:30 AM – 12:30 PM, Room 204.";
+      if(/cafe|cafeteria|menu/.test(prompt)) return "Today's cafeteria special: Veg Biryani, Dal Makhni, Salad. Also available: tea and coffee.";
+      if(/wifi|password/.test(prompt)) return "Guest Wi‑Fi: CampusGuest; Password: ask admin at the IT helpdesk or use the Wi‑Fi form on the portal.";
+      if(/how do i apply|application|admin/.test(prompt)) return "For administrative forms, visit the Admin → Student Services page. You can download and submit forms online or at Office A1.";
+      // fallback
+      return "Sorry, I don't have that info in demo mode. Replace this demo with an AI backend to answer more queries.";
+    }
+
+    async function sendToServerMock(prompt){
+      // Simulate network delay
+      await new Promise(r => setTimeout(r, 600));
+      return {reply: cannedResponse(prompt)};
+
+      /*
+      // EXAMPLE real request (uncomment & adapt when you have a backend):
+      const res = await fetch('/api/chat',{
+        method: 'POST',headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({prompt})
+      });
+      return await res.json(); // expect {reply: '...'}
+      */
+    }
+
+    async function handleSend(){
+      const text = inputEl.value.trim();
+      if(!text) return;
+      appendMessage('user', text);
+      inputEl.value = '';
+      sendBtn.disabled = true;
+
+      try{
+        const data = await sendToServerMock(text);
+        appendMessage('bot', data.reply || 'No reply');
+      }catch(e){
+        appendMessage('bot', 'Error contacting server — check console.');
+        console.error(e);
+      }finally{
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    inputEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleSend(); });
+
+    // initial welcome
+    appendMessage('bot', 'Hello! I am the Smart Campus Assistant. Ask me about schedules, library hours, dining menus, or admin procedures.');
+  </script>
+</body>
+</html>

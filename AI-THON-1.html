@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Wellness Monitor — Demo</title>
+  <style>
+    body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0d1b2a,#1b263b);color:#e0e6ed;min-height:100vh;}
+    .container{max-width:900px;margin:20px auto;padding:20px}
+    h1{font-size:22px;margin:0 0 10px}
+    .card{background:rgba(255,255,255,0.04);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 4px 16px rgba(0,0,0,0.4)}
+    .mood-buttons{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+    button{cursor:pointer;padding:10px 14px;border:none;border-radius:8px;font-weight:600}
+    .happy{background:#34d399;color:#042f2e}
+    .neutral{background:#facc15;color:#3a2502}
+    .sad{background:#60a5fa;color:#0d254d}
+    .stressed{background:#f87171;color:#460b0b}
+    .recommendation{margin-top:14px;font-size:15px}
+    .trend{margin-top:20px}
+    .trend-bar{height:14px;border-radius:6px;background:rgba(255,255,255,0.08);overflow:hidden;margin:6px 0}
+    .trend-fill{height:100%;background:linear-gradient(90deg,#34d399,#60a5fa);width:0%}
+    .small{color:#9ca3af;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Student Wellness Monitor — Demo (HTML)</h1>
+    <div class="small">Check-in daily with your mood, see personalized wellness tips, and visualize trends.</div>
+
+    <div class="card">
+      <h2>How are you feeling today?</h2>
+      <div class="mood-buttons">
+        <button class="happy" onclick="submitMood('happy')">😊 Happy</button>
+        <button class="neutral" onclick="submitMood('neutral')">😐 Neutral</button>
+        <button class="sad" onclick="submitMood('sad')">😔 Sad</button>
+        <button class="stressed" onclick="submitMood('stressed')">😫 Stressed</button>
+      </div>
+      <div id="recommendation" class="recommendation"></div>
+    </div>
+
+    <div class="card trend">
+      <h2>Your Mood Trend</h2>
+      <div class="small">(Simulated data — in real version this would update from database)</div>
+      <div class="trend-bar"><div id="trendFill" class="trend-fill"></div></div>
+    </div>
+  </div>
+
+  <script>
+    function submitMood(mood){
+      let text="";
+      if(mood==='happy') text="Great! Keep it up — maybe share your positive energy with friends.";
+      if(mood==='neutral') text="A balanced day. Consider light exercise or listening to music.";
+      if(mood==='sad') text="Sorry you're feeling low. Try a short walk, journaling, or reaching out to a close friend.";
+      if(mood==='stressed') text="Take a deep breath. Try 5 minutes of mindfulness or stretching to release tension.";
+      document.getElementById('recommendation').textContent = text;
+
+      // Demo trend update
+      const trend = document.getElementById('trendFill');
+      let width = parseInt(trend.style.width) || 0;
+      width = Math.min(width+20,100);
+      trend.style.width = width+"%";
+    }
+  </script>
+</body>
+</html>

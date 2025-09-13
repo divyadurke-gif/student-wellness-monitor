@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Finance Manager — Demo</title>
+  <style>
+    body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#111827,#1f2937);color:#f3f4f6;min-height:100vh}
+    .container{max-width:920px;margin:20px auto;padding:20px}
+    h1{font-size:22px;margin:0 0 10px}
+    .card{background:rgba(255,255,255,0.05);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 4px 12px rgba(0,0,0,0.4)}
+    .form-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+    input,select{padding:10px;border-radius:8px;border:none;flex:1;min-width:140px}
+    button{background:#22c55e;color:#042f2e;padding:10px 14px;border:none;border-radius:8px;font-weight:600;cursor:pointer}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.1)}
+    th{color:#9ca3af}
+    .summary{margin-top:14px;font-weight:600}
+    .bar-wrap{margin-top:14px;height:14px;background:rgba(255,255,255,0.1);border-radius:8px;overflow:hidden}
+    .bar-fill{height:100%;background:linear-gradient(90deg,#22c55e,#3b82f6);width:0%}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Student Finance Manager — Demo (HTML)</h1>
+    <div class="card">
+      <h2>Add Expense</h2>
+      <div class="form-row">
+        <input id="amount" type="number" placeholder="Amount (₹)" />
+        <select id="category">
+          <option value="Food">Food</option>
+          <option value="Travel">Travel</option>
+          <option value="Rent">Rent</option>
+          <option value="Books">Books</option>
+          <option value="Other">Other</option>
+        </select>
+        <button onclick="addExpense()">Add</button>
+      </div>
+      <table>
+        <thead><tr><th>Category</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody id="expenseTable"></tbody>
+      </table>
+      <div id="summary" class="summary">Total: ₹0</div>
+      <div class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
+    </div>
+  </div>
+
+  <script>
+    let total = 0;
+    const table = document.getElementById('expenseTable');
+    const summary = document.getElementById('summary');
+    const bar = document.getElementById('barFill');
+    const budget = 5000; // sample monthly budget
+
+    function addExpense(){
+      const amount = parseFloat(document.getElementById('amount').value);
+      const category = document.getElementById('category').value;
+      if(!amount) return;
+
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${category}</td><td>₹${amount.toFixed(2)}</td><td>${new Date().toLocaleDateString()}</td>`;
+      table.appendChild(row);
+
+      total += amount;
+      summary.textContent = `Total: ₹${total.toFixed(2)} / Budget: ₹${budget}`;
+
+      // update bar
+      const percent = Math.min((total / budget) * 100, 100);
+      bar.style.width = percent + '%';
+
+      // reset input
+      document.getElementById('amount').value = '';
+    }
+  </script>
+</body>
+</html>
